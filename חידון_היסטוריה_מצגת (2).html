@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>חידון היסטוריה — כיתות ט'</title>
+<style>
+  :root {
+    --bg-1: #1A0E08;
+    --bg-2: #2C1810;
+    --bg-3: #4A2017;
+    --gold:        #D4AF37;
+    --gold-dark:   #B8860B;
+    --gold-light:  #F0D77E;
+    --parchment:       #F4E8D0;
+    --parchment-dim:   #D4C4A0;
+    --burgundy:      #722F37;
+    --burgundy-dark: #4A1820;
+    --green-old: #6B9C57;
+    --red-old:   #C25B5B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: 'Georgia', 'David', 'Times New Roman', serif; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(ellipse at top right, rgba(212,175,55,0.08), transparent 60%),
+      radial-gradient(ellipse at bottom left, rgba(114,47,55,0.25), transparent 60%),
+      linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+    color: var(--parchment);
+    user-select: none;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(212,175,55,0.015) 2px, rgba(212,175,55,0.015) 4px),
+      repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0,0,0,0.02) 2px, rgba(0,0,0,0.02) 4px);
+    z-index: 1;
+  }
+
+  .stage {
+    position: fixed; inset: 0; z-index: 2;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 70px 40px 90px;
+    overflow-y: auto;
+  }
+
+  .slide {
+    width: 100%; max-width: 1200px;
+    background: linear-gradient(135deg, rgba(74,32,23,0.6), rgba(44,24,16,0.7));
+    backdrop-filter: blur(10px);
+    border: 2px solid var(--gold-dark);
+    border-radius: 20px;
+    padding: 40px 50px;
+    box-shadow:
+      0 25px 60px rgba(0,0,0,0.6),
+      inset 0 0 0 1px rgba(212,175,55,0.2),
+      0 0 30px rgba(212,175,55,0.15);
+    animation: pop .4s ease-out;
+    position: relative;
+  }
+  .slide::before, .slide::after {
+    content: "❦"; position: absolute;
+    color: var(--gold); font-size: 22px;
+    opacity: .55;
+  }
+  .slide::before { top: 10px; right: 18px; }
+  .slide::after  { bottom: 10px; left: 18px; }
+
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(20px) scale(.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .topbar {
+    position: fixed; top: 18px; left: 30px; right: 30px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; color: var(--gold-light);
+    z-index: 10;
+  }
+  .progress-wrap {
+    flex: 1; margin: 0 30px;
+    height: 6px; background: rgba(212,175,55,0.15);
+    border-radius: 10px; overflow: hidden;
+    border: 1px solid rgba(212,175,55,0.3);
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+    transition: width .4s ease;
+    box-shadow: 0 0 10px var(--gold);
+  }
+
+  /* ===== כפתורי ניווט עם תוויות ===== */
+  .nav-btn {
+    position: fixed; bottom: 22px;
+    min-width: 130px; height: 52px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--burgundy), var(--burgundy-dark));
+    border: 2px solid var(--gold);
+    color: var(--gold-light); font-size: 17px; font-weight: bold;
+    cursor: pointer; transition: all .25s;
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px;
+    z-index: 10;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+    font-family: 'Georgia', 'David', serif;
+    padding: 0 22px;
+  }
+  .nav-btn:hover { background: linear-gradient(135deg, var(--gold-dark), var(--burgundy)); transform: translateY(-2px); }
+  .nav-btn .arrow { font-size: 22px; line-height: 1; }
+  .nav-prev { right: 30px; }
+  .nav-next { left: 30px; }
+
+  /* ===== שקופית פתיחה ===== */
+  .intro { text-align: center; }
+  .intro h1 {
+    font-size: 62px; margin-bottom: 18px;
+    color: var(--gold-light);
+    text-shadow: 0 0 25px rgba(212,175,55,0.5), 0 3px 0 var(--burgundy-dark);
+    letter-spacing: 1px;
+  }
+  .intro h2 { font-weight: 400; font-size: 24px; margin-bottom: 30px; color: var(--parchment-dim); font-style: italic; }
+  .intro .ornament {
+    font-size: 32px; color: var(--gold); margin: 15px 0 30px;
+    letter-spacing: 25px;
+  }
+  .intro .stats {
+    display: flex; gap: 25px; justify-content: center; flex-wrap: wrap; margin-top: 25px;
+  }
+  .stat {
+    background: linear-gradient(135deg, var(--burgundy-dark), var(--burgundy));
+    border: 1px solid var(--gold);
+    padding: 18px 28px; border-radius: 12px;
+    text-align: center; min-width: 130px;
+  }
+  .stat .num { font-size: 38px; font-weight: bold; color: var(--gold-light); }
+  .stat .label { font-size: 15px; color: var(--parchment-dim); margin-top: 4px; }
+  .intro .hint {
+    text-align: center; margin-top: 35px;
+    font-size: 16px; color: var(--parchment-dim);
+    font-style: italic;
+  }
+
+  /* ===== שקופית ציר ===== */
+  .axis-slide {
+    text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+  }
+  .axis-slide .axis-emblem {
+    width: 130px; height: 130px; border-radius: 50%;
+    background: radial-gradient(circle, var(--parchment), var(--parchment-dim));
+    border: 5px double var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 64px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 25px rgba(139,111,71,0.3);
+  }
+  .axis-slide .axis-num {
+    color: var(--gold); font-size: 18px; letter-spacing: 5px; font-weight: bold;
+  }
+  .axis-slide h1 { font-size: 50px; color: var(--gold-light); }
+  .axis-slide .period { font-size: 22px; color: var(--parchment-dim); font-style: italic; font-weight: 300; }
+
+  /* ===== שקופית שאלה — נקייה, בלי דיוקן ===== */
+  .question-slide .q-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 16px; border-bottom: 2px solid var(--gold-dark);
+  }
+  .q-number {
+    font-size: 18px; color: var(--gold-light);
+    letter-spacing: 1px;
+  }
+  .difficulty {
+    padding: 7px 18px; border-radius: 999px;
+    font-size: 15px; font-weight: bold;
+    border: 1px solid;
+  }
+  .diff-קל     { background: rgba(107,156,87,0.2);  color: #a8d090; border-color: var(--green-old); }
+  .diff-בינוני  { background: rgba(212,175,55,0.2);  color: var(--gold-light); border-color: var(--gold); }
+  .diff-מאתגר   { background: rgba(194,91,91,0.2);  color: #e8a8a8; border-color: var(--red-old); }
+
+  .q-text {
+    font-size: 30px; font-weight: 600; line-height: 1.5;
+    margin-bottom: 28px; color: var(--parchment);
+    text-align: center;
+  }
+
+  /* אופציות */
+  .options { display: grid; gap: 13px; max-width: 900px; margin: 0 auto; }
+  .option {
+    background: linear-gradient(135deg, rgba(244,232,208,0.08), rgba(212,175,55,0.05));
+    padding: 17px 24px; border-radius: 12px;
+    font-size: 20px; line-height: 1.4;
+    border: 1px solid var(--gold-dark);
+    display: flex; align-items: center; gap: 16px;
+    transition: all .3s;
+    cursor: pointer;
+    color: var(--parchment);
+    position: relative;
+  }
+  .option:hover:not(.answered):not(.locked) {
+    background: linear-gradient(135deg, rgba(212,175,55,0.18), rgba(212,175,55,0.08));
+    transform: translateX(-6px);
+    border-color: var(--gold);
+    box-shadow: 0 5px 15px rgba(212,175,55,0.2);
+  }
+  .option .letter {
+    flex-shrink: 0;
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--gold-dark), var(--burgundy));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 21px; color: var(--parchment);
+    border: 2px solid var(--gold);
+  }
+
+  .option.correct {
+    background: linear-gradient(135deg, var(--green-old), #4f7842);
+    border-color: #8fb87a;
+    transform: scale(1.02);
+    box-shadow: 0 12px 25px rgba(107,156,87,0.45);
+    cursor: default;
+  }
+  .option.correct .letter { background: var(--parchment); color: #4f7842; border-color: var(--parchment); }
+  .option.correct::after {
+    content: "✓"; margin-right: auto;
+    font-size: 30px; font-weight: bold; color: var(--parchment);
+  }
+  .option.wrong {
+    background: linear-gradient(135deg, var(--red-old), #8b3838);
+    border-color: #d88c8c;
+    box-shadow: 0 6px 15px rgba(194,91,91,0.35);
+    cursor: default;
+  }
+  .option.wrong .letter { background: var(--parchment); color: #8b3838; border-color: var(--parchment); }
+  .option.wrong::after {
+    content: "✗"; margin-right: auto;
+    font-size: 28px; font-weight: bold; color: var(--parchment);
+  }
+  .option.dim { opacity: .4; cursor: default; }
+
+  /* ===== חלק התשובה: דיוקן + הסבר (נפתח אחרי לחיצה) ===== */
+  .answer-reveal {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height .7s ease, opacity .7s ease, margin-top .7s ease;
+    margin-top: 0;
+  }
+  .answer-reveal.show {
+    max-height: 800px;
+    opacity: 1;
+    margin-top: 25px;
+  }
+  .answer-reveal-inner {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 28px;
+    align-items: start;
+    padding-top: 22px;
+    border-top: 2px dashed var(--gold-dark);
+  }
+  /* דיוקן */
+  .character-area {
+    display: flex; flex-direction: column; align-items: center;
+    animation: fadeIn .8s ease .2s both;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .character-frame {
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, var(--parchment) 0%, var(--parchment-dim) 70%, #b09870 100%);
+    border: 6px double var(--gold);
+    overflow: hidden;
+    box-shadow:
+      0 12px 35px rgba(0,0,0,0.6),
+      inset 0 -8px 20px rgba(139,111,71,0.3),
+      0 0 0 4px var(--bg-2),
+      0 0 0 6px var(--gold-dark);
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .character-frame::after {
+    content: ""; position: absolute; inset: -16px;
+    border: 1px dashed var(--gold);
+    border-radius: 50%;
+    opacity: .6;
+    pointer-events: none;
+  }
+  .character-frame img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .character-frame .fallback-emoji {
+    font-size: 95px; line-height: 1;
+  }
+  .character-name {
+    font-size: 19px; color: var(--gold-light); font-weight: bold;
+    text-align: center; margin-top: 22px; line-height: 1.3;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    max-width: 220px;
+  }
+  .character-years {
+    font-size: 14px; color: var(--parchment-dim);
+    font-style: italic; margin-top: 4px;
+  }
+  .character-line {
+    width: 60px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 10px 0;
+  }
+
+  .explanation {
+    background: linear-gradient(135deg, rgba(212,175,55,0.18), rgba(184,134,11,0.1));
+    border-right: 5px solid var(--gold);
+    padding: 22px 28px;
+    border-radius: 10px;
+    font-size: 19px; line-height: 1.7;
+    color: var(--parchment);
+    animation: fadeIn .8s ease .3s both;
+  }
+  .explanation .lbl {
+    color: var(--gold-light); font-weight: bold; margin-bottom: 10px;
+    font-size: 17px; display: block; letter-spacing: 1px;
+  }
+
+  /* ===== שקופית סיום ===== */
+  .end { text-align: center; }
+  .end h1 {
+    font-size: 64px; margin-bottom: 20px;
+    color: var(--gold-light);
+    text-shadow: 0 0 25px rgba(212,175,55,0.5);
+  }
+  .end p { font-size: 24px; color: var(--parchment-dim); margin: 10px 0; }
+  .end .emblem {
+    width: 130px; height: 130px; border-radius: 50%;
+    background: radial-gradient(circle, var(--gold-light), var(--gold-dark));
+    margin: 0 auto 25px; display: flex; align-items: center; justify-content: center;
+    font-size: 70px;
+    box-shadow: 0 0 40px rgba(212,175,55,0.6);
+  }
+
+  /* ===== מסך קטן ===== */
+  @media (max-width: 900px) {
+    .answer-reveal-inner { grid-template-columns: 1fr; gap: 18px; }
+    .character-area { flex-direction: row; gap: 15px; }
+    .character-frame { width: 100px; height: 100px; }
+    .character-frame .fallback-emoji { font-size: 55px; }
+    .character-name { margin-top: 0; font-size: 17px; text-align: right; }
+    .character-line { display: none; }
+    .slide { padding: 30px 25px; }
+    .q-text { font-size: 22px; }
+    .option { font-size: 17px; padding: 14px 18px; }
+    .intro h1 { font-size: 40px; }
+    .axis-slide h1 { font-size: 36px; }
+    .end h1 { font-size: 44px; }
+    .nav-btn { min-width: 100px; font-size: 15px; padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span id="counter">1 / 1</span>
+  <div class="progress-wrap"><div class="progress-bar" id="progress"></div></div>
+  <span id="axis-label">חידון היסטוריה</span>
+</div>
+
+<div class="stage" id="stage"></div>
+
+<button class="nav-btn nav-prev" onclick="navigate(-1)" title="שקופית קודמת (חץ ימני)">
+  <span>אחורה</span><span class="arrow">›</span>
+</button>
+<button class="nav-btn nav-next" onclick="navigate(1)" title="שקופית הבאה (חץ שמאלי או רווח)">
+  <span class="arrow">‹</span><span>קדימה</span>
+</button>
+
+<script>
+// ========== נתוני החידון ==========
+// כל דמות: file = שם הקובץ ב-Wikimedia Commons. emoji = fallback אם התמונה לא נטענת.
+const quiz = {
+  axes: [
+    { title: "המהפכה המדעית", period: "המאות ה-16 וה-17", emoji: "🔬",
+      questions: [
+        { d:"קל", text:"מי טען שהשמש נמצאת במרכז היקום ולא כדור הארץ?",
+          options:["אריסטו","ניקולאוס קופרניקוס","גלילאו גלילאי","אייזק ניוטון"], correct:1,
+          exp:"קופרניקוס פרסם את התיאוריה ההליוצנטרית בספרו \"על מחזוריות גרמי השמיים\" (1543). התיאוריה הזו הפכה את סדר היקום העתיק על פיו.",
+          char: { file:"Nikolaus_Kopernikus.jpg", emoji:"🌍", name:"ניקולאוס קופרניקוס", years:"1473–1543" } },
+        { d:"בינוני", text:"באמצעות איזה כלי גילה גלילאו את הירחים של יופיטר?",
+          options:["מיקרוסקופ","מצפן","טלסקופ","סרגל"], correct:2,
+          exp:"גלילאו ב-1610 השתמש בטלסקופ שבנה בעצמו. הגילוי שיש גרמי שמיים שלא סובבים סביב כדור הארץ הוכיח שקופרניקוס צדק — וזה היה בלתי-נסבל לכנסייה.",
+          char: { file:"Justus_Sustermans_-_Portrait_of_Galileo_Galilei,_1636.jpg", emoji:"🔭", name:"גלילאו גלילאי", years:"1564–1642" } },
+        { d:"בינוני", text:"מהי \"השיטה המדעית\" שהתפתחה במהפכה המדעית?",
+          options:["אמונה במסורת ובסמכות הכנסייה","תצפית, ניסוי ומסקנה מבוססת ראיות","דיון פילוסופי בלבד","תרגום ספרי קודש"], correct:1,
+          exp:"השיטה שעדיין משמשת מדענים היום: תצפית בתופעה ← השערה ← ניסוי ← מסקנה. במקום להאמין למה שאמרו פילוסופים יוונים לפני 2000 שנה — לבדוק בעצמך.",
+          char: { file:"Pourbus_Francis_Bacon.jpg", emoji:"🧪", name:"פרנסיס בייקון", years:"1561–1626" } },
+        { d:"מאתגר", text:"מי גילה את חוק הכבידה הכללי וניסח את חוקי התנועה?",
+          options:["גלילאו גלילאי","ניקולאוס קופרניקוס","רנה דקארט","אייזק ניוטון"], correct:3,
+          exp:"ניוטון פרסם ב-1687 את \"פרינקיפיה\", שבו ניסח את שלושת חוקי התנועה ואת חוק הכבידה. אגדה מספרת שזה התחיל מתפוח שנפל מהעץ — אבל זה כנראה רק סיפור יפה.",
+          char: { file:"GodfreyKneller-IsaacNewton-1689.jpg", emoji:"🍎", name:"אייזק ניוטון", years:"1643–1727" } }
+      ] },
+    { title: "תקופת הנאורות", period: "המאה ה-18", emoji: "💡",
+      questions: [
+        { d:"קל", text:"איזה הוגה נחשב לאבי רעיון \"הזכויות הטבעיות\" (חיים, חירות, רכוש)?",
+          options:["וולטר","ג'ון לוק","ז'אן-ז'אק רוסו","מונטסקייה"], correct:1,
+          exp:"לוק, פילוסוף אנגלי מהמאה ה-17, טען שלכל אדם יש זכויות שאיתן הוא נולד והשלטון לא יכול לקחת ממנו. רעיונותיו השפיעו ישירות על הצהרת העצמאות האמריקאית 100 שנה אחר-כך.",
+          char: { file:"John_Locke.jpg", emoji:"📜", name:"ג'ון לוק", years:"1632–1704" } },
+        { d:"בינוני", text:"מי כתב את \"האמנה החברתית\" וטען ש\"השלטון בא מהעם\"?",
+          options:["וולטר","מונטסקייה","ז'אן-ז'אק רוסו","דידרו"], correct:2,
+          exp:"רוסו, ב-1762, טען שאזרחים נותנים לשלטון את כוחו דרך \"חוזה חברתי\". אם השלטון מועל בתפקידו — העם זכאי לפרק את החוזה ולהחליף אותו. רעיון מהפכני לזמנו.",
+          char: { file:"Jean-Jacques_Rousseau_(painted_portrait).jpg", emoji:"✍️", name:"ז'אן-ז'אק רוסו", years:"1712–1778" } },
+        { d:"בינוני", text:"מי הציע את עקרון הפרדת הרשויות?",
+          options:["ג'ון לוק","מונטסקייה","רוסו","וולטר"], correct:1,
+          exp:"ב\"רוח החוקים\" (1748) מונטסקייה טען שצריך לחלק את כוח השלטון לשלוש רשויות נפרדות — מחוקקת, מבצעת ושופטת — כדי למנוע ריכוז כוח מסוכן. עקרון זה מיושם עד היום בכל דמוקרטיה.",
+          char: { file:"Montesquieu_1.png", emoji:"⚖️", name:"מונטסקייה", years:"1689–1755" } },
+        { d:"מאתגר", text:"מה הייתה \"האנציקלופדיה\" שדידרו ערך?",
+          options:["ספר תנ\"ך בצרפתית","ספר היסטוריה של מלכי צרפת","מהדורה רחבה שמטרתה להפיץ את כל הידע האנושי לכולם","אוסף מסות פילוסופיות בלבד"], correct:2,
+          exp:"28 כרכים שיצאו בין 1751-1772. דידרו ועמיתיו רצו להנגיש ידע — מדע, מקצועות, פילוסופיה — להמונים. הכנסייה והמלך ניסו לאסור אותה. זה היה הוויקיפדיה של המאה ה-18.",
+          char: { file:"Louis-Michel_van_Loo_001.jpg", emoji:"📚", name:"דני דידרו", years:"1713–1784" } }
+      ] },
+    { title: "המהפכה האמריקאית", period: "1775–1783", emoji: "🦅",
+      questions: [
+        { d:"קל", text:"מה הייתה הסיסמה של המתיישבים האמריקאים נגד הפרלמנט הבריטי?",
+          options:["\"תנו לעם את הלחם\"","\"אין מיסוי בלי ייצוג\"","\"אמריקה הראשונה\"","\"חופש, שוויון, אחווה\""], correct:1,
+          exp:"המתיישבים שילמו מיסים אך לא היה להם נציג בפרלמנט בלונדון. הם טענו שאי-אפשר להטיל עליהם מיסים בלי שיהיה להם קול בקבלת ההחלטות. המוטו הזה הפך לדגל המרד.",
+          char: { file:"Bostonians_Paying_the_Excise-man,_or_Tarring_and_Feathering_(1774),_by_Philip_Dawe.jpg", emoji:"📣", name:"המתיישבים האמריקאים", years:"מושבות צפון אמריקה" } },
+        { d:"קל", text:"מי היה המנהיג הצבאי של מלחמת העצמאות והנשיא הראשון של ארה\"ב?",
+          options:["תומאס ג'פרסון","בנג'מין פרנקלין","ג'ורג' וושינגטון","ג'ון אדמס"], correct:2,
+          exp:"וושינגטון פיקד על הצבא הקונטיננטלי וניצח את הבריטים, ולאחר הקמת ארה\"ב נבחר לנשיאה הראשון (1789). הוא סירב להפוך למלך — מה שהיה תקדים חשוב לדמוקרטיה.",
+          char: { file:"Gilbert_Stuart_Williamstown_Portrait_of_George_Washington.jpg", emoji:"🎖️", name:"ג'ורג' וושינגטון", years:"1732–1799" } },
+        { d:"בינוני", text:"מתי נחתמה הצהרת העצמאות של ארצות הברית?",
+          options:["4 ביולי 1773","4 ביולי 1776","14 ביולי 1789","1 בינואר 1800"], correct:1,
+          exp:"4 ביולי 1776 — יום העצמאות האמריקאי. ההצהרה נכתבה ברובה על-ידי תומאס ג'פרסון והכריזה על ניתוק 13 המושבות מהאימפריה הבריטית. שורתה המפורסמת: \"כל בני האדם נבראו שווים\".",
+          char: { file:"Official_Presidential_portrait_of_Thomas_Jefferson_(by_Rembrandt_Peale,_1800).jpg", emoji:"📜", name:"תומאס ג'פרסון", years:"1743–1826" } },
+        { d:"מאתגר", text:"מה הייתה \"מסיבת התה של בוסטון\" (1773)?",
+          options:["מסיבה רשמית של המושל הבריטי","מחאה שבה מתיישבים השליכו תה בריטי לים בנמל בוסטון","ועידה דיפלומטית עם בריטניה","חתימת הסכם שלום"], correct:1,
+          exp:"בדצמבר 1773, מתיישבים אמריקאים התחפשו לאינדיאנים והשליכו 342 ארגזי תה מספינות בריטיות לים, במחאה על המס שהוטל על התה. אירוע סמלי שהוביל בסופו של דבר למלחמת העצמאות.",
+          char: { file:"Boston_Tea_Party_w.jpg", emoji:"🫖", name:"מסיבת התה של בוסטון", years:"דצמבר 1773" } }
+      ] },
+    { title: "המהפכה הצרפתית", period: "1789–1799", emoji: "🗡️",
+      questions: [
+        { d:"קל", text:"באיזה תאריך פרצה הבסטיליה — סמל המהפכה הצרפתית?",
+          options:["4 ביולי 1776","14 ביולי 1789","28 ביוני 1914","11 בנובמבר 1918"], correct:1,
+          exp:"14 ביולי 1789 — היום שעדיין נחגג כיום העצמאות הצרפתי. הבסטיליה היה כלא מלכותי שסימל את עריצות שלטון המלך. פריצתה היא תחילתה הסמלית של המהפכה.",
+          char: { file:"Prise_de_la_Bastille.jpg", emoji:"🏰", name:"פריצת הבסטיליה", years:"14 ביולי 1789" } },
+        { d:"קל", text:"מה הייתה הסיסמה של המהפכה הצרפתית?",
+          options:["\"חופש, שוויון, אחווה\"","\"אין מיסוי בלי ייצוג\"","\"חיים, חירות, אושר\"","\"אחד בעד כולם\""], correct:0,
+          exp:"בצרפתית: Liberté, Égalité, Fraternité. שלושת הערכים שעדיין מופיעים על מטבעות צרפתיים ועל בנייני ממשלה. הם הפכו עם הזמן לבסיס של דמוקרטיות רבות בעולם.",
+          char: { file:"Eug%C3%A8ne_Delacroix_-_Le_28_Juillet._La_Libert%C3%A9_guidant_le_peuple.jpg", emoji:"🇫🇷", name:"\"החירות מובילה את העם\"", years:"דלקרואה, 1830" } },
+        { d:"בינוני", text:"מהם היו \"שלושת המעמדות\" בצרפת לפני המהפכה?",
+          options:["עשירים, בינוניים ועניים","צרפתים, גרמנים ובריטים","אצולה, כמורה ופשוטי העם","צבא, ממשלה ועם"], correct:2,
+          exp:"המעמד הראשון — הכמורה (1% מהאוכלוסייה), המעמד השני — האצולה (1-2%), והמעמד השלישי — כל השאר (97%+). שני המעמדות הראשונים היו פטורים ממיסים. השלישי שילם הכל. זו הייתה הבעיה.",
+          char: { file:"Tiers-etat.jpg", emoji:"⚜️", name:"שלושת המעמדות", years:"צרפת ערב המהפכה" } },
+        { d:"בינוני", text:"מי הוביל את \"שלטון הטרור\" ובסופו של דבר עלה לגיליוטינה בעצמו?",
+          options:["נפוליאון בונפרטה","מקסימיליאן רובספייר","לואי ה-16","ז'ורז' דנטון"], correct:1,
+          exp:"רובספייר הוביל את השלב הקיצוני של המהפכה (1793-1794), שבו אלפי \"אויבי המהפכה\" הוצאו להורג בגיליוטינה. בסופו של דבר הוא עצמו הוצא להורג כך ביולי 1794 — המהפכה אכלה את בניה.",
+          char: { file:"Robespierre.jpg", emoji:"⚔️", name:"מקסימיליאן רובספייר", years:"1758–1794" } },
+        { d:"מאתגר", text:"מי היה נפוליאון בונפרטה ומה תפקידו בסיפור המהפכה הצרפתית?",
+          options:["המלך האחרון של צרפת שגורש בידי המהפכה","מנהיג דתי שניסה לעצור את המהפכה","גנרל צבאי שתפס שלטון אחרי המהפכה והפיץ את רעיונותיה ברחבי אירופה","כותב מסמך זכויות האדם והאזרח"], correct:2,
+          exp:"נפוליאון השתלט על השלטון ב-1799, הכתיר את עצמו לקיסר ב-1804, וכבש חלק גדול מאירופה. הפיץ שוויון בפני החוק וחוקה אזרחית (\"קוד נפוליאון\"). היה גם דיקטטור וגם המפיץ הגדול של רעיונות המהפכה.",
+          char: { file:"Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project.jpg", emoji:"👑", name:"נפוליאון בונפרטה", years:"1769–1821" } }
+      ] },
+    { title: "אימפריאליזם והמהפכה התעשייתית", period: "המאה ה-19", emoji: "⚙️",
+      questions: [
+        { d:"קל", text:"איזו תופעה אפשרה לאירופה לכבוש כל-כך הרבה שטחים במאה ה-19?",
+          options:["שלום בין-לאומי","המהפכה התעשייתית — טכנולוגיה צבאית ותחבורתית מתקדמת","הסכמה של שאר העולם","דמוקרטיה"], correct:1,
+          exp:"רכבות, ספינות קיטור, נשק חם משוכלל (מקלעים) ורפואה (כינין נגד מלריה) — כל אלה אפשרו לאירופאים להגיע, להכניע ולשלוט בשטחים רחוקים שעד אז היו בלתי-נגישים.",
+          char: { file:"Philipp_Jakob_Loutherbourg_d._J._002.jpg", emoji:"🚂", name:"המהפכה התעשייתית", years:"המאה ה-19" } },
+        { d:"בינוני", text:"מהו \"המרוץ לאפריקה\"?",
+          options:["תחרות ספורט בין מדינות אירופה","חלוקת אפריקה בין המעצמות האירופאיות בסוף המאה ה-19","מסע אקספלורציה גיאוגרפי בלבד","מאמץ אנושי לסייע לאפריקה"], correct:1,
+          exp:"בין 1880-1914, מעצמות אירופאיות (בעיקר בריטניה, צרפת, גרמניה ובלגיה) חילקו ביניהן כמעט את כל אפריקה. בוועידת ברלין (1884-1885) שורטטו הגבולות בלי לשאול אפריקאים — הם גורמים לסכסוכים עד היום.",
+          char: { file:"Scramble-for-Africa-1880-1913.png", emoji:"🌍", name:"חלוקת אפריקה", years:"1880–1914" } },
+        { d:"בינוני", text:"מה היו \"מלחמות האופיום\" (1839–1860)?",
+          options:["מלחמות אזרחים בסין","מלחמות שבהן בריטניה אילצה את סין לאפשר סחר באופיום","מאבק נגד סמים בלונדון","ויכוח דיפלומטי על אופיום באירופה"], correct:1,
+          exp:"בריטניה הצליחה למכור אופיום מהודו לסין למרות שזה היה אסור. כשסין ניסתה לעצור את הסחר — בריטניה כפתה את זה במלחמה. סין נאלצה לחתום על \"הסכמים בלתי שוויוניים\" שכללו ויתור על הונג קונג.",
+          char: { file:"Destroying_Chinese_war_junks,_by_E._Duncan_(1843).jpg", emoji:"🚢", name:"מלחמות האופיום", years:"1839–1860" } },
+        { d:"מאתגר", text:"מי השמיע את הביטוי \"נטל האדם הלבן\" בשיר מפורסם?",
+          options:["ויקטור הוגו","רודיארד קיפלינג","ג'וזף קונרד","וולטר"], correct:1,
+          exp:"קיפלינג כתב את השיר ב-1899, וטען שאומות לבנות \"אחראיות\" לתרבת ולנצר עמים אחרים. השיר הצדיק את האימפריאליזם בכסות מוסרית. היום הוא נחשב לדוגמה קלאסית של גזענות.",
+          char: { file:"Rudyard_Kipling_-_Project_Gutenberg_eText_17297.jpg", emoji:"📖", name:"רודיארד קיפלינג", years:"1865–1936" } }
+      ] },
+    { title: "מלחמת העולם הראשונה", period: "1914–1918", emoji: "⚔️",
+      questions: [
+        { d:"קל", text:"איזה אירוע נחשב ל\"ניצוץ\" שהצית את מלחמת העולם הראשונה?",
+          options:["שריפת הרייכסטאג","רצח יורש העצר פרנץ פרדיננד בסרייבו","פלישת גרמניה לפולין","מהפכת אוקטובר ברוסיה"], correct:1,
+          exp:"ב-28 ביוני 1914 ירה גברילו פרינציפ, סטודנט סרבי, ביורש העצר האוסטרי-הונגרי ובאשתו בסרייבו. תוך חודש המלחמה פרצה בגלל מערכת הבריתות.",
+          char: { file:"Erzherzog_Franz_Ferdinand_um_1914.jpg", emoji:"🎯", name:"פרנץ פרדיננד", years:"1863–1914" } },
+        { d:"קל", text:"איזו שיטת לחימה אפיינה את חזית המערב?",
+          options:["מלחמת ים","תקיפות אוויריות בלבד","מלחמת חפירות","קרבות פרשים מסורתיים"], correct:2,
+          exp:"אחרי החודשים הראשונים החזית קפאה. הצדדים חפרו מערכת חפירות שהשתרעה מהים הצפוני ועד שווייץ — תקועים בבוץ במשך 4 שנים.",
+          char: { file:"Cheshire_Regiment_trench_Somme_1916.jpg", emoji:"🪖", name:"מלחמת החפירות", years:"חזית המערב" } },
+        { d:"בינוני", text:"מה מסמלות האותיות במודל M.A.I.N להסבר הגורמים למלחמה?",
+          options:["צבא, חקלאות, תעשייה, מדע","מיליטריזם, בריתות, אימפריאליזם, לאומיות","כסף, צבא, אינטרסים, ניצחון","תקשורת, אומנות, תעשייה, חיילים"], correct:1,
+          exp:"Militarism (מיליטריזם), Alliances (בריתות), Imperialism (אימפריאליזם), Nationalism (לאומיות) — ארבעת הגורמים העמוקים שיצרו את התנאים לפיצוץ.",
+          char: { file:"Map_Europe_alliances_1914-en.svg", emoji:"💥", name:"בריתות אירופה, 1914", years:"מודל M.A.I.N" } },
+        { d:"בינוני", text:"מהי \"מלחמה טוטאלית\"?",
+          options:["מלחמה שמסתיימת בהשמדה מוחלטת של הצד המפסיד","מלחמה הקשורה לכל תחומי החיים, בה אין הבדל בין חזית לעורף","מלחמה שמתנהלת בכל היבשות בעולם","מלחמה ללא חוקים בינלאומיים"], correct:1,
+          exp:"כל משאבי המדינה — כוח אדם, תעשייה, חקלאות וכלכלה — מוקדשים למטרה אחת: ניצחון. גם אזרחים בעורף הם חלק מהמאמץ המלחמתי.",
+          char: { file:"Women_workers_in_ordnance_shops,_Midvale_Steel_and_Ordnance_Co.,_Nicetown,_Pa.._Hand_chipping_with_pneumatic_hammers..._-_NARA_-_530774.jpg", emoji:"🏭", name:"מלחמה טוטאלית", years:"חזית ועורף" } },
+        { d:"מאתגר", text:"מהי הצהרת בלפור ומתי ניתנה?",
+          options:["הצהרה צרפתית על חלוקת אפריקה, 1885","הצהרה בריטית התומכת בהקמת בית לאומי לעם היהודי בארץ ישראל, 1917","הצהרה אמריקאית על כניסה למלחמה, 1917","הצהרה גרמנית על כניעה, 1918"], correct:1,
+          exp:"במכתב משר החוץ הבריטי לורד בלפור (2 בנובמבר 1917) הצהירה בריטניה על תמיכתה ב\"בית לאומי לעם היהודי\" בארץ ישראל. אבן יסוד לתנועה הציונית ולהקמת מדינת ישראל.",
+          char: { file:"Arthur_James_Balfour_LCCN2014683110_(cropped).jpg", emoji:"✡️", name:"לורד בלפור", years:"שר החוץ הבריטי" } },
+        { d:"מאתגר", text:"מה היה הסכם סייקס-פיקו (1916)?",
+          options:["הסכם שלום בין צרפת לגרמניה","הסכם חשאי בריטי-צרפתי לחלוקת שטחי האימפריה העות'מאנית","הסכם בין רוסיה לאוסטריה על חבל הבלקן","ההסכם שסיים את המלחמה"], correct:1,
+          exp:"הסכם חשאי בין הדיפלומט הבריטי מארק סייקס לבין הצרפתי פרנסואה ז'ורז'-פיקו. הם חילקו ביניהם את המזרח התיכון עוד לפני שהמלחמה הסתיימה. הקווים שהם שרטטו במפה הם הגבולות של היום.",
+          char: { file:"MPK1-426_Sykes_Picot_Agreement_Map_signed_8_May_1916.jpg", emoji:"🗺️", name:"מפת סייקס-פיקו", years:"מאי 1916" } }
+      ] }
+  ]
+};
+
+// ========== בניית רשימת השקופיות ==========
+const slides = [];
+slides.push({ type: "intro" });
+let qNumber = 0;
+quiz.axes.forEach((axis, axisIdx) => {
+  slides.push({ type: "axis", axisIdx, title: axis.title, period: axis.period, num: axisIdx + 1, emoji: axis.emoji });
+  axis.questions.forEach((q) => {
+    qNumber++;
+    slides.push({ type: "question", axisIdx, q, qNumber });
+  });
+});
+slides.push({ type: "end" });
+
+const slideState = {};
+let current = 0;
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function renderCharacter(char) {
+  const url = `https://commons.wikimedia.org/wiki/Special:FilePath/${char.file}?width=400`;
+  const fallback = `<div class='fallback-emoji'>${char.emoji}</div>`;
+  return `<div class="character-area">
+    <div class="character-frame">
+      <img src="${url}" alt="${escapeHtml(char.name)}"
+           onerror="this.parentNode.innerHTML='${fallback.replace(/'/g,"\\'")}'"
+           loading="lazy">
+    </div>
+    <div class="character-name">${escapeHtml(char.name)}</div>
+    <div class="character-line"></div>
+    <div class="character-years">${escapeHtml(char.years)}</div>
+  </div>`;
+}
+
+function render() {
+  const stage = document.getElementById("stage");
+  const slide = slides[current];
+  stage.innerHTML = "";
+
+  let html = "";
+  if (slide.type === "intro") {
+    html = `<div class="slide intro">
+      <div class="ornament">✦ ✦ ✦</div>
+      <h1>חידון היסטוריה</h1>
+      <h2>כיתות ט' — שנה שלמה | בית ספר רמות ים</h2>
+      <div class="stats">
+        <div class="stat"><div class="num">27</div><div class="label">שאלות</div></div>
+        <div class="stat"><div class="num">6</div><div class="label">צירי לימוד</div></div>
+        <div class="stat"><div class="num">3</div><div class="label">רמות קושי</div></div>
+      </div>
+      <div class="hint">→ לחצו על תשובה כדי לבדוק. הדמות וההסבר ייחשפו כשתבחרו נכון</div>
+    </div>`;
+  }
+  else if (slide.type === "axis") {
+    html = `<div class="slide axis-slide">
+      <div class="axis-emblem">${slide.emoji}</div>
+      <div class="axis-num">ציר ${slide.num}</div>
+      <h1>${escapeHtml(slide.title)}</h1>
+      <div class="period">${escapeHtml(slide.period)}</div>
+    </div>`;
+  }
+  else if (slide.type === "question") {
+    const q = slide.q;
+    const state = slideState[current] || { selections: [], finished: false };
+    const letters = ["א","ב","ג","ד"];
+
+    const opts = q.options.map((opt, i) => {
+      let cls = "option";
+      if (state.selections.includes(i)) {
+        cls += (i === q.correct) ? " correct" : " wrong";
+      } else if (state.finished) {
+        cls += " dim";
+      }
+      const clickable = !state.finished && !state.selections.includes(i);
+      return `<div class="${cls}" ${clickable ? `onclick="selectAnswer(${i})"` : ""}>
+        <div class="letter">${letters[i]}</div>
+        <div class="option-text">${escapeHtml(opt)}</div>
+      </div>`;
+    }).join("");
+
+    html = `<div class="slide question-slide">
+      <div class="q-header">
+        <div class="q-number">שאלה ${slide.qNumber} מתוך 27</div>
+        <div class="difficulty diff-${q.d}">${q.d}</div>
+      </div>
+      <div class="q-text">${escapeHtml(q.text)}</div>
+      <div class="options">${opts}</div>
+      <div class="answer-reveal ${state.finished ? 'show' : ''}">
+        <div class="answer-reveal-inner">
+          ${renderCharacter(q.char)}
+          <div class="explanation">
+            <span class="lbl">💡 הסבר</span>${escapeHtml(q.exp)}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  else if (slide.type === "end") {
+    html = `<div class="slide end">
+      <div class="emblem">🎯</div>
+      <h1>כל הכבוד!</h1>
+      <p>שנה שלמה של למידה — מהמהפכה המדעית ועד מלחמת העולם הראשונה</p>
+      <p style="margin-top:18px;font-size:20px;color:var(--parchment-dim);font-style:italic;">חופשה נעימה ✦</p>
+    </div>`;
+  }
+
+  stage.innerHTML = html;
+
+  document.getElementById("counter").textContent = `${current + 1} / ${slides.length}`;
+  document.getElementById("progress").style.width = `${((current + 1) / slides.length) * 100}%`;
+  const lbl = (slide.type === "question" || slide.type === "axis")
+    ? `ציר ${slide.axisIdx + 1}: ${quiz.axes[slide.axisIdx].title}`
+    : "חידון היסטוריה";
+  document.getElementById("axis-label").textContent = lbl;
+}
+
+function selectAnswer(idx) {
+  const slide = slides[current];
+  if (slide.type !== "question") return;
+  const q = slide.q;
+  if (!slideState[current]) slideState[current] = { selections: [], finished: false };
+  const s = slideState[current];
+  if (s.finished) return;
+  if (s.selections.includes(idx)) return;
+  s.selections.push(idx);
+  if (idx === q.correct) s.finished = true;
+  render();
+}
+
+function navigate(dir) {
+  const next = current + dir;
+  if (next < 0 || next >= slides.length) return;
+  current = next;
+  render();
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") navigate(-1);
+  if (e.key === "ArrowLeft" || e.key === " " || e.key === "Enter") { e.preventDefault(); navigate(1); }
+  if (e.key === "Home") { current = 0; render(); }
+  if (e.key === "End")  { current = slides.length - 1; render(); }
+  if (e.key.toLowerCase() === "g") {
+    const slide = slides[current];
+    if (slide.type === "question") {
+      if (!slideState[current]) slideState[current] = { selections: [], finished: false };
+      slideState[current].finished = true;
+      render();
+    }
+  }
+});
+
+render();
+</script>
+</body>
+</html>
